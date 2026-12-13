@@ -1,0 +1,7 @@
+FastAPI
+gunicorn
+uvicorn
+python-dotenv
+rav
+pytest
+httpx
