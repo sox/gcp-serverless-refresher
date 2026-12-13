@@ -1,2 +1,4 @@
 scripts:
   dev: uvicorn src.main:app --reload
+  docker-build: docker build . -t serverless-refresher
+  docker-run: docker run -p 8000:8000 serverless-refresher
