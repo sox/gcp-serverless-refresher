@@ -1,4 +1,19 @@
+##  $PROJECT_ID = gcloud config get-value project
+##  $PROJECT_NUMBER = gcloud projects describe $PROJECT_ID --format="value(projectNumber)"
+## serviceAccount member serviceAccount:$PROJECT_NUMBER-compute@developer.gserviceaccount.com
+vars:
+  PROJECT_ID: gcp-serverless-refresher
 scripts:
   dev: uvicorn src.main:app --reload
   docker-build: docker build . -t serverless-refresher
   docker-run: docker run -p 8000:8000 serverless-refresher
+  gcp-registry-config:
+    - gcloud auth configure-docker europe-west1-docker.pkg.dev
+    - gcloud artifacts repositories create serverless-refresher-repo --location=europe-west1 --repository-format=docker
+  gcp-docker-push:
+    - rav run docker-build
+    - docker tag serverless-refresher europe-west1-docker.pkg.dev/${{vars.PROJECT_ID}}/serverless-refresher-repo/serverless-refresher:latest
+    - docker push europe-west1-docker.pkg.dev/${{vars.PROJECT_ID}}/serverless-refresher-repo/serverless-refresher:latest
+  gcp-deploy:
+    - rav run gcp-docker-push
+    - gcloud run deploy serverless-refresher --image=europe-west1-docker.pkg.dev/${{vars.PROJECT_ID}}/serverless-refresher-repo/serverless-refresher:latest --platform=managed --region=europe-west1 --allow-unauthenticated
